@@ -12,7 +12,10 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!token && !tried) {
-      void refreshSession().finally(() => setTried(true));
+      // Ağ hatasında da girişe düşülür; giriş ekranı kendi hatasını gösterir.
+      refreshSession()
+        .catch(() => false)
+        .finally(() => setTried(true));
     }
   }, [token, tried]);
 

@@ -24,8 +24,15 @@ export class SessionExpiredError extends Error {}
 const csrfHeader = { 'X-Requested-With': 'karne-web' };
 const unexpected = 'Beklenmeyen bir hata oluştu.';
 
+/**
+ * İstek kimliği. `crypto.randomUUID` yalnız güvenli bağlamda (HTTPS/localhost) var; LAN üzerinden düz HTTP ile
+ * açılan geliştirme sayfasında `getRandomValues` yedeği kullanılır (review 2, L-1).
+ */
 export function newRequestId(): string {
-  return crypto.randomUUID();
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join(
+    '',
+  );
 }
 
 async function toError(res: Response, requestId: string): Promise<ApiError> {
@@ -43,31 +50,34 @@ async function send(path: string, init: RequestInit): Promise<{ res: Response; r
   const requestId = newRequestId();
   const headers = new Headers(init.headers);
   headers.set('X-Request-Id', requestId);
+  let res: Response;
   try {
-    return { res: await fetch(path, { ...init, headers }), requestId };
+    res = await fetch(path, { ...init, headers });
   } catch {
+    res = Response.error();
+  }
+  // Ağ hatası: fetch reddi ya da "error" tipli yanıt (status 0).
+  if (res.type === 'error' || res.status === 0) {
     throw new ApiError(0, 'Sunucuya ulaşılamadı.', 'network', undefined, requestId);
   }
+  return { res, requestId };
 }
 
 let refreshing: Promise<boolean> | null = null;
 
+/** Ağ hatası (ApiError, code network) yukarı iletilir: ekranda destek kodu kalır (review 2, L-3). */
 async function doRefresh(): Promise<boolean> {
-  try {
-    const { res } = await send('/api/auth/refresh', {
-      method: 'POST',
-      credentials: 'include',
-      headers: csrfHeader,
-    });
-    if (!res.ok) {
-      session.expire();
-      return false;
-    }
-    session.set(((await res.json()) as { accessToken: string }).accessToken);
-    return true;
-  } catch {
+  const { res } = await send('/api/auth/refresh', {
+    method: 'POST',
+    credentials: 'include',
+    headers: csrfHeader,
+  });
+  if (!res.ok) {
+    session.expire();
     return false;
   }
+  session.set(((await res.json()) as { accessToken: string }).accessToken);
+  return true;
 }
 
 /**

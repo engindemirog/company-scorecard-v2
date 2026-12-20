@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { session } from '../auth/session';
 import { server } from '../test/setup';
-import { ApiError, apiGet, refreshSession, SessionExpiredError } from './client';
+import { ApiError, apiGet, newRequestId, refreshSession, SessionExpiredError } from './client';
 
 describe('client', () => {
   it("401'de bir kez yeniler", async () => {
@@ -107,5 +107,33 @@ describe('client', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it('güvenli bağlam dışında da istek kimliği üretilir', () => {
+    const real = globalThis.crypto;
+    vi.stubGlobal('crypto', { getRandomValues: (a: Uint8Array<ArrayBuffer>) => real.getRandomValues(a) });
+    try {
+      expect(newRequestId()).toMatch(/^[0-9a-f]{32}$/);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('yenilemede ağ hatası destek kodlu ApiError olur', async () => {
+    let refreshId: string | null = null;
+    server.use(
+      http.get('/api/scorecard', () => new HttpResponse(null, { status: 401 })),
+      http.post('/api/auth/refresh', ({ request }) => {
+        refreshId = request.headers.get('X-Request-Id');
+        return HttpResponse.error();
+      }),
+    );
+    session.set('eski');
+
+    const error = (await apiGet('/api/scorecard').catch((e: unknown) => e)) as ApiError;
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error.supportCode).toBe(refreshId);
+    expect(session.expired).toBe(false);
   });
 });

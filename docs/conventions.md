@@ -61,6 +61,7 @@ NuGet sürümleri `Directory.Packages.props` (Central Package Management) ile, n
 - EF Core global filtresi ham SQL'i (`FromSql…`, `ExecuteSql…`) kapsamaz — ham SQL'de `tenant_id` koşulu elle yazılır ve incelemede işaretlenir — from bootstrap 2026-12-20.
 - `DateTime.Now` / `DateTime.UtcNow` yasak — `TimeProvider` enjekte edilir, testlerde `FakeTimeProvider` — from bootstrap 2026-12-20.
 - Redis anahtarında tenant ve dönem eksikse kiracılar arası sızıntı olur — anahtar yalnızca tek bir `CacheKeys` yardımcısıyla üretilir: `karne:{tenantId}:{yyyy-MM}:{metric}` — from bootstrap 2026-12-20.
+- Web Crypto `randomUUID` ve `navigator.locks` yalnız güvenli bağlamda (HTTPS/localhost) var; LAN üzerinden düz HTTP ile açılan sayfada yoktur — her kullanımda yedek yol zorunlu (`getRandomValues`, kilitsiz akış) — from spec 0001 review round 2 (L-1), 2026-12-20.
 
 ## Enforced by tooling
 - Derleyici: nullable, `TreatWarningsAsErrors`, .NET analyzer'ları (`AnalysisLevel latest-recommended`).
