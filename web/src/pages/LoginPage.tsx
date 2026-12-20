@@ -7,6 +7,7 @@ const emailPattern = /^[^\s@]+@[^\s@]+$/;
 interface LocationState {
   from?: string;
   expired?: boolean;
+  logoutFailed?: boolean;
 }
 
 export function LoginPage() {
@@ -58,6 +59,12 @@ export function LoginPage() {
           <div role="status" className="notice notice--info">
             <strong>Oturumunuzun süresi doldu.</strong>
             <span>Güvenliğiniz için yeniden giriş yapın; kaldığınız sayfaya döneceksiniz.</span>
+          </div>
+        )}
+        {state.logoutFailed && (
+          <div role="alert" className="notice notice--error">
+            <strong>Çıkış sunucuya iletilemedi.</strong>
+            <span>Bu sekmede oturumunuz kapatıldı. Ortak bir bilgisayardaysanız tarayıcıyı kapatın.</span>
           </div>
         )}
         {serverError && (

@@ -73,4 +73,17 @@ describe('ScorecardPage', () => {
     await userEvent.click(within(alert).getByRole('button', { name: 'Yeniden dene' }));
     expect(await screen.findByText('Q4 hedefi → gerçekleşen')).toBeInTheDocument();
   });
+
+  it('sunucuya ulaşılamazsa da destek kodu gösterilir', async () => {
+    server.use(
+      http.get('/api/me', () => HttpResponse.json(me)),
+      http.get('/api/scorecard', () => HttpResponse.error()),
+    );
+    renderScorecard();
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Karne yüklenemedi');
+    expect(alert).toHaveTextContent(/Destek için kod: [0-9a-f-]{36}/);
+    expect(within(alert).getByRole('button', { name: 'Yeniden dene' })).toBeInTheDocument();
+  });
 });

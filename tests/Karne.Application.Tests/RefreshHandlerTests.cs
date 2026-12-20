@@ -47,6 +47,32 @@ public class RefreshHandlerTests
     }
 
     [Fact]
+    public async Task Refresh_LosesConcurrentRedeemRace_RevokesWholeSession()
+    {
+        var session = await LoginAsync();
+        _store.LoseNextRedeemRace = true;
+
+        var result = await new RefreshHandler(_store, _tokens, _clock).Handle(new Refresh(session.Refresh.Raw), TestContext.Current.CancellationToken);
+
+        result.Error.ShouldBe(RefreshToken.Reused);
+        (await _store.IsSessionActiveAsync(_store.Tokens[0].FamilyId, TestContext.Current.CancellationToken)).ShouldBeFalse();
+        _store.Tokens.Count.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Refresh_TokenFromRevokedSession_IsInvalid()
+    {
+        var session = await LoginAsync();
+        var handler = new RefreshHandler(_store, _tokens, _clock);
+        var rotated = await handler.Handle(new Refresh(session.Refresh.Raw), TestContext.Current.CancellationToken);
+        _store.Tokens[0].Revoke(_clock.GetUtcNow());
+
+        var result = await handler.Handle(new Refresh(rotated.Value.Refresh.Raw), TestContext.Current.CancellationToken);
+
+        result.Error.ShouldBe(RefreshToken.Invalid);
+    }
+
+    [Fact]
     public async Task Logout_RevokesSession()
     {
         var session = await LoginAsync();

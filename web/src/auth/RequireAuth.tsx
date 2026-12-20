@@ -7,7 +7,8 @@ import { session } from './session';
 export function RequireAuth({ children }: { children: ReactNode }) {
   const token = useSyncExternalStore(session.subscribe, () => session.token);
   const location = useLocation();
-  const [tried, setTried] = useState(false);
+  // Bu sekmede çıkış yapıldıysa çerezle sessiz yenileme denenmez (review 1, L-1).
+  const [tried, setTried] = useState(() => session.loggedOut);
 
   useEffect(() => {
     if (!token && !tried) {

@@ -51,11 +51,35 @@ internal sealed class FakeCredentialStore : ICredentialStore
     public Task<RefreshToken?> FindRefreshTokenAsync(string tokenHash, CancellationToken cancellationToken) =>
         Task.FromResult(Tokens.SingleOrDefault(t => t.TokenHash == tokenHash));
 
-    public Task<IReadOnlyList<RefreshToken>> GetSessionAsync(Guid familyId, CancellationToken cancellationToken) =>
-        Task.FromResult<IReadOnlyList<RefreshToken>>(Tokens.Where(t => t.FamilyId == familyId).ToList());
+    private readonly HashSet<Guid> _redeemed = [];
+
+    /// <summary>Yarışı kaybetmiş gibi davran: başka bir istek hakkı az önce tüketti.</summary>
+    public bool LoseNextRedeemRace { get; set; }
+
+    public Task<bool> TryRedeemAsync(Guid tokenId, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        if (LoseNextRedeemRace)
+        {
+            LoseNextRedeemRace = false;
+            _redeemed.Add(tokenId);
+            return Task.FromResult(false);
+        }
+
+        return Task.FromResult(_redeemed.Add(tokenId));
+    }
+
+    public Task RevokeSessionAsync(Guid familyId, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        foreach (var t in Tokens.Where(t => t.FamilyId == familyId))
+        {
+            t.Revoke(now);
+        }
+
+        return Task.CompletedTask;
+    }
 
     public Task<bool> IsSessionActiveAsync(Guid familyId, CancellationToken cancellationToken) =>
-        Task.FromResult(Tokens.Any(t => t.FamilyId == familyId && t.RevokedAt is null));
+        Task.FromResult(Tokens.Any(t => t.FamilyId == familyId) && !Tokens.Any(t => t.FamilyId == familyId && t.RevokedAt is not null));
 
     public void Add(RefreshToken token) => Tokens.Add(token);
 

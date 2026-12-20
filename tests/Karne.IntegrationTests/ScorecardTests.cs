@@ -59,6 +59,7 @@ public class ScorecardTests(PostgresFixture postgres)
         res.Headers.GetValues("X-Content-Type-Options").ShouldBe(["nosniff"]);
         res.Headers.GetValues("Content-Security-Policy").Single().ShouldContain("frame-ancestors 'none'");
         res.Headers.GetValues("Referrer-Policy").ShouldBe(["no-referrer"]);
+        res.Headers.GetValues("Strict-Transport-Security").Single().ShouldStartWith("max-age=31536000");
     }
 
     private sealed class ThrowingReader : ITenantReader

@@ -42,7 +42,7 @@ export function ScorecardPage() {
   }
 
   if (q.isError) {
-    const traceId = q.error instanceof ApiError ? q.error.traceId : undefined;
+    const supportCode = q.error instanceof ApiError ? q.error.supportCode : undefined;
     return (
       <>
         {header()}
@@ -54,7 +54,7 @@ export function ScorecardPage() {
           <button type="button" className="btn btn--primary" onClick={() => void q.refetch()}>
             Yeniden dene
           </button>
-          {traceId && <p className="caption">Destek için kod: {traceId}</p>}
+          {supportCode && <p className="caption">Destek için kod: {supportCode}</p>}
         </section>
       </>
     );

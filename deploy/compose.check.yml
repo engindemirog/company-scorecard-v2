@@ -17,9 +17,11 @@ services:
     build: { context: .., dockerfile: deploy/api.Dockerfile }
     image: karne-api:check
     command: ['seed']
-    environment: &api-env
-      ConnectionStrings__Karne: Host=postgres;Database=karne;Username=karne;Password=${SMOKE_DB_PASSWORD:?}
-      Jwt__SigningKey: ${SMOKE_JWT_KEY:?}
+    environment:
+      <<: &api-env
+        ConnectionStrings__Karne: Host=postgres;Database=karne;Username=karne;Password=${SMOKE_DB_PASSWORD:?}
+        Jwt__SigningKey: ${SMOKE_JWT_KEY:?}
+      ASPNETCORE_ENVIRONMENT: Development   # seed yalnız Development (R-10)
       SEED_OWNER_PASSWORD: ${SMOKE_OWNER_PASSWORD:?}
     depends_on:
       postgres: { condition: service_healthy }

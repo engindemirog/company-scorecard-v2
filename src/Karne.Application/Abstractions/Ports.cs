@@ -38,8 +38,19 @@ public interface ICredentialStore
 
     Task<RefreshToken?> FindRefreshTokenAsync(string tokenHash, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<RefreshToken>> GetSessionAsync(Guid familyId, CancellationToken cancellationToken);
+    /// <summary>
+    /// Hakkı veritabanında atomik olarak tüketir (yalnız kullanılmamış ve iptal edilmemişse). Eşzamanlı iki istekten
+    /// yalnız biri true alır; false alan yeniden kullanımdır (spec 0001, R-4; review 1 M-1).
+    /// </summary>
+    Task<bool> TryRedeemAsync(Guid tokenId, DateTimeOffset now, CancellationToken cancellationToken);
 
+    /// <summary>Oturumun (ailenin) tüm haklarını tek sorguda iptal eder.</summary>
+    Task RevokeSessionAsync(Guid familyId, DateTimeOffset now, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Oturum açık mı: ailede en az bir hak var ve hiçbiri iptal edilmemiş. İptal aile düzeyindedir; böylece yarışta
+    /// iptalden sonra eklenen hak da ölü doğar.
+    /// </summary>
     Task<bool> IsSessionActiveAsync(Guid familyId, CancellationToken cancellationToken);
 
     void Add(RefreshToken token);

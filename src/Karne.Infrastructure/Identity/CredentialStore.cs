@@ -21,11 +21,22 @@ internal sealed class CredentialStore(KarneDbContext db) : ICredentialStore
     public Task<RefreshToken?> FindRefreshTokenAsync(string tokenHash, CancellationToken cancellationToken) =>
         db.RefreshTokens.IgnoreQueryFilters().SingleOrDefaultAsync(t => t.TokenHash == tokenHash, cancellationToken);
 
-    public async Task<IReadOnlyList<RefreshToken>> GetSessionAsync(Guid familyId, CancellationToken cancellationToken) =>
-        await db.RefreshTokens.IgnoreQueryFilters().Where(t => t.FamilyId == familyId).ToListAsync(cancellationToken).ConfigureAwait(false);
+    public async Task<bool> TryRedeemAsync(Guid tokenId, DateTimeOffset now, CancellationToken cancellationToken) =>
+        await db.RefreshTokens.IgnoreQueryFilters()
+            .Where(t => t.Id == tokenId && t.UsedAt == null && t.RevokedAt == null)
+            .ExecuteUpdateAsync(u => u.SetProperty(t => t.UsedAt, now), cancellationToken).ConfigureAwait(false) == 1;
 
-    public Task<bool> IsSessionActiveAsync(Guid familyId, CancellationToken cancellationToken) =>
-        db.RefreshTokens.IgnoreQueryFilters().AnyAsync(t => t.FamilyId == familyId && t.RevokedAt == null, cancellationToken);
+    public Task RevokeSessionAsync(Guid familyId, DateTimeOffset now, CancellationToken cancellationToken) =>
+        db.RefreshTokens.IgnoreQueryFilters()
+            .Where(t => t.FamilyId == familyId && t.RevokedAt == null)
+            .ExecuteUpdateAsync(u => u.SetProperty(t => t.RevokedAt, now), cancellationToken);
+
+    public async Task<bool> IsSessionActiveAsync(Guid familyId, CancellationToken cancellationToken)
+    {
+        var family = db.RefreshTokens.IgnoreQueryFilters().Where(t => t.FamilyId == familyId);
+        return await family.AnyAsync(cancellationToken).ConfigureAwait(false)
+            && !await family.AnyAsync(t => t.RevokedAt != null, cancellationToken).ConfigureAwait(false);
+    }
 
     public void Add(RefreshToken token) => db.RefreshTokens.Add(token);
 

@@ -54,4 +54,20 @@ describe('App', () => {
     expect(await screen.findByText('Oturumunuzun süresi doldu.')).toBeInTheDocument();
     expect(screen.getByTestId('location')).toHaveTextContent('/giris');
   });
+
+  it('bu sekmede çıkış yapıldıysa sayfa yenilemesinde sessiz yenileme denenmez', async () => {
+    let refreshes = 0;
+    server.use(
+      ...apiOk,
+      http.post('/api/auth/refresh', () => {
+        refreshes++;
+        return HttpResponse.json({ accessToken: 'tok', expiresAt: '2026-12-20T10:15:00Z' });
+      }),
+    );
+    session.endByLogout();
+    renderAt('/', <App />);
+
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/giris'));
+    expect(refreshes).toBe(0);
+  });
 });

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { apiGet, logout, type Me, type Role } from '../api/client';
 
 const roleLabel: Record<Role, string> = {
@@ -26,8 +26,8 @@ export function AppShell({ title, children }: { title: string; children: ReactNo
   const me = useQuery({ queryKey: ['me'], queryFn: () => apiGet<Me>('/api/me') });
 
   async function onLogout() {
-    await logout();
-    navigate('/giris', { replace: true });
+    const reached = await logout();
+    navigate('/giris', { replace: true, state: { logoutFailed: !reached } });
   }
 
   return (
@@ -66,9 +66,9 @@ export function AppShell({ title, children }: { title: string; children: ReactNo
         </div>
         <ul className="nav__list">
           <li>
-            <a href="/" aria-current="page" className="nav__item nav__item--active">
+            <Link to="/" aria-current="page" className="nav__item nav__item--active">
               Karne
-            </a>
+            </Link>
           </li>
           {soon.map((label) => (
             <li key={label}>

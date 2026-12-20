@@ -71,11 +71,20 @@ if (args.Contains("migrate") || args.Contains("seed"))
 
     if (args.Contains("seed"))
     {
+        // Seed yalnız geliştirme ortamında (spec 0001, R-10; review 1 L-3).
+        if (!app.Environment.IsDevelopment())
+        {
+            throw new InvalidOperationException("seed yalnız Development ortamında çalışır.");
+        }
+
         await DevSeeder.SeedAsync(app.Services, Environment.GetEnvironmentVariable(DevSeeder.PasswordVariable), CancellationToken.None).ConfigureAwait(false);
     }
 
     return;
 }
+
+// İstek kimliği önce: hata işleyicinin log kaydı da onun kapsamında (review 1, M-3).
+app.UseKarneRequestId();
 
 // Beklenmedik hata: genel mesaj + traceId; yığın izi ve iç ayrıntı yanıtta yok (spec 0001, AC-9).
 app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
@@ -93,11 +102,13 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
             ["traceId"] = Activity.Current?.Id ?? context.TraceIdentifier,
         }).ExecuteAsync(context).ConfigureAwait(false);
 }));
-app.UseKarneSecurityHeaders();
+app.UseKarneSecurityHeaders(hsts: !app.Environment.IsDevelopment());
 app.UseAuthentication();
 
 app.MapAuth();
+app.MapIdentity();
 app.MapScorecard();
+app.MapOrganizations();
 
 await app.RunAsync().ConfigureAwait(false);
 

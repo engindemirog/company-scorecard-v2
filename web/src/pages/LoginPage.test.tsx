@@ -39,6 +39,21 @@ describe('LoginPage', () => {
     expect(body).toEqual({ email: 'selim@boreas.com.tr', password: 'Parola-123' });
   });
 
+  it('girişten sonra kaldığı sayfaya döner', async () => {
+    server.use(
+      http.post('/api/auth/login', () =>
+        HttpResponse.json({ accessToken: 'tok', expiresAt: '2026-12-20T10:15:00Z' }),
+      ),
+    );
+    renderLogin({ from: '/baska', expired: true });
+
+    await userEvent.type(screen.getByLabelText('E-posta'), 'selim@boreas.com.tr');
+    await userEvent.type(screen.getByLabelText('Parola'), 'Parola-123');
+    await userEvent.click(screen.getByRole('button', { name: 'Giriş yap' }));
+
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/baska'));
+  });
+
   it('genel hata, e-posta korunur', async () => {
     server.use(
       http.post('/api/auth/login', () =>

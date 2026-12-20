@@ -117,6 +117,36 @@ public class AuthTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task Refresh_ConcurrentReuse_RevokesWholeFamily()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var api = await ApiFactory.StartAsync(postgres);
+        var login = await ApiFactory.LoginAsync(api.Browser(), A.Email);
+        var cookie = login.Headers.GetValues("Set-Cookie").Single().Split(';')[0];
+
+        // Saldırgan ve kullanıcı aynı hakla aynı anda yeniler (review 1, M-1). Sıra ne olursa olsun aile ölmeli.
+        var attempts = await Task.WhenAll(Enumerable.Range(0, 4).Select(async _ =>
+        {
+            var client = api.CreateClient(new() { BaseAddress = new Uri("https://localhost"), HandleCookies = false });
+            var req = ApiFactory.PostWithCsrf("/api/auth/refresh");
+            req.Headers.Add("Cookie", cookie);
+            var res = await client.SendAsync(req, ct);
+            return (res, access: res.IsSuccessStatusCode ? await ApiFactory.AccessTokenAsync(res) : null,
+                next: res.IsSuccessStatusCode ? res.Headers.GetValues("Set-Cookie").Single().Split(';')[0] : null);
+        }));
+
+        attempts.Count(a => a.res.IsSuccessStatusCode).ShouldBeLessThanOrEqualTo(1);
+        var noCookies = api.CreateClient(new() { BaseAddress = new Uri("https://localhost"), HandleCookies = false });
+        foreach (var winner in attempts.Where(a => a.access is not null))
+        {
+            (await noCookies.SendAsync(ApiFactory.Get("/api/scorecard", winner.access), ct)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+            var again = ApiFactory.PostWithCsrf("/api/auth/refresh");
+            again.Headers.Add("Cookie", winner.next);
+            (await noCookies.SendAsync(again, ct)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        }
+    }
+
+    [Fact]
     public async Task Logout_ThenOldRefreshAndAccess_AreRejected()
     {
         await using var api = await ApiFactory.StartAsync(postgres);

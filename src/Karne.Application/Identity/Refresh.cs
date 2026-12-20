@@ -28,20 +28,20 @@ internal sealed class RefreshHandler(ICredentialStore store, ITokenService token
 
         var now = clock.GetUtcNow();
         var redeemed = token.Redeem(now);
-        if (!redeemed.IsSuccess)
+        if (redeemed.Error == RefreshToken.Reused)
         {
-            if (redeemed.Error == RefreshToken.Reused)
-            {
-                // Yeniden kullanım: oturumun tüm hakları iptal (spec 0001, R-4).
-                foreach (var member in await store.GetSessionAsync(token.FamilyId, cancellationToken).ConfigureAwait(false))
-                {
-                    member.Revoke(now);
-                }
+            return await RevokeAsReuse(token.FamilyId, now, cancellationToken).ConfigureAwait(false);
+        }
 
-                await store.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-            }
+        if (!redeemed.IsSuccess || !await store.IsSessionActiveAsync(token.FamilyId, cancellationToken).ConfigureAwait(false))
+        {
+            return RefreshToken.Invalid;
+        }
 
-            return redeemed.Error!;
+        // Bellekteki kontrol yarışa açık; asıl tüketim veritabanında koşullu güncellemeyle (review 1, M-1).
+        if (!await store.TryRedeemAsync(token.Id, now, cancellationToken).ConfigureAwait(false))
+        {
+            return await RevokeAsReuse(token.FamilyId, now, cancellationToken).ConfigureAwait(false);
         }
 
         var user = await store.FindUserByIdAsync(token.UserId, cancellationToken).ConfigureAwait(false);
@@ -53,5 +53,12 @@ internal sealed class RefreshHandler(ICredentialStore store, ITokenService token
         var session = SessionIssuer.Issue(user, token.FamilyId, store, tokens, now);
         await store.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return session;
+    }
+
+    /// <summary>Yeniden kullanım: oturumun tüm hakları iptal (spec 0001, R-4).</summary>
+    private async Task<Result<SessionResult>> RevokeAsReuse(Guid familyId, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        await store.RevokeSessionAsync(familyId, now, cancellationToken).ConfigureAwait(false);
+        return RefreshToken.Reused;
     }
 }

@@ -21,13 +21,7 @@ internal sealed class LogoutHandler(ICredentialStore store, ITokenService tokens
         var token = await store.FindRefreshTokenAsync(tokens.HashRefreshToken(request.RefreshToken), cancellationToken).ConfigureAwait(false);
         if (token is not null)
         {
-            var now = clock.GetUtcNow();
-            foreach (var member in await store.GetSessionAsync(token.FamilyId, cancellationToken).ConfigureAwait(false))
-            {
-                member.Revoke(now);
-            }
-
-            await store.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            await store.RevokeSessionAsync(token.FamilyId, clock.GetUtcNow(), cancellationToken).ConfigureAwait(false);
         }
 
         return true;

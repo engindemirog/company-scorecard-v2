@@ -14,6 +14,7 @@ afterEach(() => {
   cleanup();
   server.resetHandlers();
   session.set(null);
+  sessionStorage.clear();
   window.history.replaceState(null, '', '/');
 });
 afterAll(() => server.close());
