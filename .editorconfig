@@ -23,5 +23,8 @@ dotnet_diagnostic.CA1707.severity = none
 # xUnit test sınıfları public olmak zorunda; iç sınıf önerisi gürültü
 dotnet_diagnostic.CA1515.severity = none
 
+# Result<T>.Success/Failure fabrika metotları bilinçli (docs/conventions.md, Error handling)
+dotnet_diagnostic.CA1000.severity = none
+
 [**/Migrations/*.cs]
 generated_code = true
