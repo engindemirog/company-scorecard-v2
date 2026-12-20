@@ -1,39 +1,69 @@
 # Conventions
 
-> **Template — filled during bootstrap.** Only rules that are real: every rule here should be
-> either enforced by tooling (preferred) or checked in review. Aspirations don't belong here.
+> Yalnızca gerçek kurallar: her kural ya araçla zorlanır (tercih edilen) ya da incelemede kontrol edilir.
 
 ## Language
-<!-- Set at bootstrap (step 0) and mirrored in AGENTS.md. Changing it later is allowed — edit both
-     places; existing documents are not translated retroactively. -->
-- Chat language (interviews, sessions): <!-- e.g. Turkish -->
-- Document language (docs/, specs, plans, ADRs, review and verify reports): <!-- e.g. Turkish -->
+- Chat language (interviews, sessions): Turkish (`tr`)
+- Document language (docs/, specs, plans, ADRs, review and verify reports): Turkish (`tr`)
 - Always English (protocol, not prose): ANEW core files, template headings and field labels,
   `Status:` values (Draft / Approved / In progress / Shipped), `Approved by / on:`, `Source:`.
-- Code identifiers, branch names, commit messages: <!-- default English; decide consciously -->
+- Code identifiers, branch names, commit messages: English. UI metinleri Türkçe (kaynak dosyalarından).
 - Agent messages (handoff summaries, refusals, `Next:` lines): chat language; command names, file
   paths and protocol fields verbatim.
 
 ## Language & framework versions
-<!-- Pin what matters. -->
+| Alan | Sürüm |
+|---|---|
+| .NET SDK / runtime | 10 (LTS) — `global.json` ile sabit, `rollForward: latestFeature` |
+| C# | 14 · `Nullable` enable · `TreatWarningsAsErrors` true |
+| ASP.NET Core / EF Core / Npgsql | 10.x |
+| Doğrulama | FluentValidation |
+| CQRS | Kendi dispatcher + pipeline'ımız (MediatR yok) |
+| Node | 26 (LTS) · paket yöneticisi pnpm 11 (`packageManager` alanı ile sabit) |
+| Frontend | React 19 · TypeScript (strict) · Vite · TanStack Query |
+| Veri | PostgreSQL 18 · Redis 8 (Docker imajları sürümle etiketli, `latest` yasak) |
+| Gözlemlenebilirlik | OpenTelemetry .NET SDK → OTLP → Grafana LGTM (yerel) |
+| Yük testi | k6 (Docker imajı, sürüm etiketli) |
+NuGet sürümleri `Directory.Packages.props` (Central Package Management) ile, npm sürümleri `pnpm-lock.yaml` ile sabittir.
 
 ## Naming
-<!-- Files, types, tests, branches — whatever the team must keep consistent. -->
+- Kod tanımlayıcıları İngilizce ve `docs/domain.md` sözlüğüne bağlı: `Quote`, `QuoteRevision`, `Job`,
+  `RevenueLine`, `Collection`, `Expense`, `Target`, `Scorecard`. Sözlükte olmayan alan terimi uydurulmaz.
+- Komutlar emir kipinde: `OpenQuote`, `AddRevision`, `ConcludeQuote`, `RecordCollection`, `UpdateTarget`.
+  Sorgular `Get…`: `GetScorecard`, `GetPipeline`, `GetRevenuePlan`. Handler: `<Name>Handler`, doğrulayıcı: `<Name>Validator`.
+- Klasörler modül + özellik: `Application/Quotes/OpenQuote/…`.
+- C#: .NET isimlendirme varsayılanları (`.editorconfig`). TS: bileşenler `PascalCase.tsx`, hook'lar `useX.ts`.
+- Testler: `Method_Durum_Beklenen` (ör. `Conclude_WhenLostWithoutReason_ReturnsValidationError`); React: `X.test.tsx`.
+- Branch ve commit: `docs/git.md`.
 
 ## Error handling
-<!-- The one blessed pattern. What never leaks to users. -->
+- Beklenen hatalar (doğrulama, kural ihlali, bulunamadı, çakışma) Domain/Application'da `Result<T>` olarak döner;
+  exception yalnızca beklenmedik durumlar içindir. Kontrol akışı için exception fırlatılmaz.
+- API hataları **RFC 9457 ProblemDetails**; yanıtta stack trace, SQL, iç tip adı yoktur — yalnızca `traceId`.
+- Başka kiracıya ait ya da yetkisi olmayan kayıt → **404** (403 değil; varlık sızdırılmaz).
+- Beklenmedik exception merkezi middleware'de loglanır (OTel), kullanıcıya genel mesaj döner.
 
 ## Data rules
-<!-- e.g. money/percentages use decimal types; timestamps are UTC; IDs are ... -->
+- **Para:** `Money` değer nesnesi; tutar **tam sayı kuruş** (`long`, DB'de `bigint`) + kurum para birimi.
+  `double`/`float`/`decimal` ile para hesabı yasak (`decimal` yalnızca biçimlendirme/girişte ara adım).
+  Arayüzde kuruş varsayılan olarak gösterilmez; girişte bin ayracı.
+- **Yuvarlama:** N eşit taksitte kalan kuruşlar son taksite eklenir; satır toplamı = sözleşme tutarı (BR-9).
+- **Dönem:** `YearMonth` değer nesnesi, `YYYY-AA`.
+- **Zaman:** zaman damgaları UTC (`DateTimeOffset`, DB'de `timestamptz`). Gün/dönem hesapları kurum saat
+  diliminde (v1 varsayılanı `Europe/Istanbul`). "Şimdi" yalnızca `TimeProvider` üzerinden.
+- **Kimlikler:** DB anahtarı UUIDv7. İş kimlikleri kurum başına sıralı: `TKF-YYYY-NNN`, `İŞ-NNN`
+  (kodda/URL'de ASCII `IS-NNN`, arayüzde `İŞ-NNN`).
+- **Kiracı:** her iş tablosunda `tenant_id uuid NOT NULL`; EF global filtresi zorunlu.
+- **Salt ekleme tabloları** (QuoteRevision, EventLog, onay kaydı, hedef sürümleri): UPDATE/DELETE yok.
 
 ## Known traps
-<!-- Starts empty. One line per trap of this stack that a builder can know up front:
-     "<trap> — <what to do instead> — from <spec/finding>". A line is added when triage marks a
-     finding real and the reviewer says a build-time rule would have caught it; the human
-     approves it at triage as Amendment A-n and the Developer writes it in the fix round.
-     Builders read this section before the first plan step.
-     A trap that tooling can catch moves to "Enforced by tooling" instead. -->
+- EF Core global filtresi ham SQL'i (`FromSql…`, `ExecuteSql…`) kapsamaz — ham SQL'de `tenant_id` koşulu elle yazılır ve incelemede işaretlenir — from bootstrap 2026-12-20.
+- `DateTime.Now` / `DateTime.UtcNow` yasak — `TimeProvider` enjekte edilir, testlerde `FakeTimeProvider` — from bootstrap 2026-12-20.
+- Redis anahtarında tenant ve dönem eksikse kiracılar arası sızıntı olur — anahtar yalnızca tek bir `CacheKeys` yardımcısıyla üretilir: `karne:{tenantId}:{yyyy-MM}:{metric}` — from bootstrap 2026-12-20.
 
 ## Enforced by tooling
-<!-- List what the compiler/linter/analyzers already enforce, so review doesn't re-litigate it.
-Wire new rules into `scripts/check` whenever possible — prose is advice, tooling is law. -->
+- Derleyici: nullable, `TreatWarningsAsErrors`, .NET analyzer'ları (`AnalysisLevel latest-recommended`).
+- `dotnet format --verify-no-changes` (`.editorconfig`).
+- Mimari testleri (NetArchTest): `docs/architecture.md` "Forbidden dependencies" 1–6.
+- TS: `tsc --noEmit` (strict), ESLint, Prettier `--check`.
+- Bağımlılık açıkları: `dotnet list package --vulnerable --include-transitive`, `pnpm audit --prod` (High/Critical → kırmızı).

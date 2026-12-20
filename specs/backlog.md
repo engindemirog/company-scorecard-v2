@@ -14,3 +14,16 @@ fix-2 lands here with `Deferred by: auto`). Nothing lands here without that deci
   — Recommendation: <the reviewer's action> — Deferred by: <name, or auto>, <YYYY-MM-DD>, <why>
   A decision deferred at bootstrap (its REPORT) uses Source: bootstrap <YYYY-MM-DD>.
 -->
+
+- **B-1** — Fiyatlama modeli (kurum başı sabit mi, kullanıcı başı mı) — Source: bootstrap 2026-12-20 (brief §12) — Severity: Info
+  — Recommendation: satış kararı; v1 kodunu etkilemez, faturalama spec'inden önce karara bağlanmalı — Deferred by: Engin Demirog, 2026-12-20, ürün/satış kararı
+- **B-2** — Public onayın hukuki değeri (sipariş teyidi; e-imza değil) — Source: bootstrap 2026-12-20 (brief §12) — Severity: Medium
+  — Recommendation: public onay spec'inin SHIP'inden önce hukuk görüşü; v1 ekranda "sipariş teyidi; e-imza değildir" notu (BR-14) — Deferred by: Engin Demirog, 2026-12-20, hukuk görüşü bekleniyor
+- **B-3** — Rate limit eşikleri ve token ömrünün kalibrasyonu — Source: bootstrap 2026-12-20 (brief §12) — Severity: Low
+  — Recommendation: v1 konfigüre edilebilir varsayılanlarla (21 gün, sıkı public limit) çıkar; pilot verisiyle ayarlanır — Deferred by: Engin Demirog, 2026-12-20, pilot verisi gerekli
+- **B-4** — Tahakkuk (hak ediş) esaslı gerçekleşme parametresi — Source: bootstrap 2026-12-20 (brief §12) — Severity: Low
+  — Recommendation: v1 yalnız nakit esası (BR-5); pilot hizmet şirketlerinden talep gelirse spec olarak açılır — Deferred by: Engin Demirog, 2026-12-20, kapsam sabit
+- **B-5** — Geçmiş ay kapanış kilidi — Source: bootstrap 2026-12-20 (brief §12) — Severity: Low
+  — Recommendation: v1 kilitsiz + EventLog (BR-12); pilot geri bildirimi belirler — Deferred by: Engin Demirog, 2026-12-20, pilot geri bildirimi gerekli
+- **B-6** — Ek hedef metrikleri (yeni iş sayısı, marj, tahsilat oranı) ve KDV dahil gösterim — Source: bootstrap 2026-12-20 (brief §12) — Severity: Info
+  — Recommendation: v1 yalnız tahsil edilen gelir, KDV hariç; v2 planlamasında değerlendirilir — Deferred by: Engin Demirog, 2026-12-20, kapsam sabit

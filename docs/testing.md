@@ -1,6 +1,7 @@
 # Testing
 
-> **Template — filled during bootstrap.**
+> Bootstrap'ta dolduruldu (2026-12-20). Proje kararları: "Frameworks & layout", "What must be tested";
+> geri kalan bölümler ANEW sözleşmesidir.
 
 ## The contract
 - Every acceptance criterion maps to at least one test (criterion ↔ test map lives in the plan).
@@ -8,11 +9,48 @@
 - The whole suite runs inside `scripts/check` — one command, everywhere.
 
 ## Frameworks & layout
-<!-- Test framework(s), where tests live, naming pattern. -->
+| Katman | Araç | Yer |
+|---|---|---|
+| .NET birim | xUnit v3 + Shouldly (FluentAssertions v8 ticari — yasak) | `tests/Karne.Domain.Tests`, `tests/Karne.Application.Tests` |
+| Mülk (property) | FsCheck | para, dağıtım, bölme, roll-up testleri — Domain.Tests içinde |
+| Mimari | NetArchTest | `tests/Karne.Architecture.Tests` |
+| Entegrasyon | xUnit v3 + `WebApplicationFactory` + Testcontainers (PostgreSQL 18, Redis 8) | `tests/Karne.IntegrationTests` — `[Trait("Category","Integration")]` |
+| Frontend bileşen | Vitest + React Testing Library + MSW | `web/src/**/*.test.tsx` |
+| Yük | k6 (Docker imajı) | `deploy/k6/` |
+
+- İsimlendirme: `Method_Durum_Beklenen`; React: `X.test.tsx`, `describe` bileşen adı.
+- **Hız seçicisi (Two speeds, rule 4):** .NET'te `Category=Integration` trait'i. Hızlı adım
+  `--filter "Category!=Integration"`, tam adım `--filter "Category=Integration"` — birleşimi her testi kapsar.
+- **Veri durumu (Resource hygiene, rule 5):** her entegrasyon çalıştırması Testcontainers ile yeni bir
+  PostgreSQL/Redis konteyneri başlatır; testler arası temizlik test sınıfı içinde (her test kendi tenant'ını
+  oluşturur). Ryuk konteyneri süreç bitince konteynerleri kaldırır.
+- **Determinism:** saat `FakeTimeProvider` (sabit tarih), kültür `tr-TR`, saat dilimi `Europe/Istanbul`,
+  rastgelelik sabit seed (FsCheck dahil, başarısız seed raporlanır). E-posta ve Google/Microsoft OIDC stub.
+  Frontend: `vi.useFakeTimers` + sabit tarih, `TZ=Europe/Istanbul`, `prefers-reduced-motion: reduce`,
+  test derlemesinde grafik animasyonları kapalı (`VITE_DISABLE_MOTION=1`).
+- **Ekran görüntüsü (Evidence for UI criteria):** VERIFY oturumu Playwright'ı yalnızca betik ve headless
+  olarak, repo ve check dışında kullanır; MSW verisiyle, deterministik modda.
 
 ## What must be tested
-<!-- e.g. every business rule (BR-n), every boundary/forbidden dependency; the e2e journeys and
-     budget, if the project has e2e at all (Test layers). -->
+- **Her iş kuralı** BR-1…BR-14 (`docs/domain.md`) en az bir testle; durum makineleri (Quote, Job, RevenueLine)
+  her izinli ve her yasak geçiş için.
+- **Para (hassas alan):** dağıtım şablonları, kalan kuruş kuralı, kısmi tahsilat bölmesi ve roll-up için
+  mülk testleri — "satır toplamı = sözleşme tutarı" her girdi için.
+- **Kiracı izolasyonu paketi (hassas alan):** her uç için "komşu kiracının kaydı" testi → 404; her PR'da
+  (tam profil, `Category=Integration`).
+- **RBAC matrisi (hassas alan):** rol × uç kombinasyonlarının tamamı tek bir veri güdümlü testte;
+  girdi `docs/security.md` matrisi ile aynı kaynaktan.
+- **Public bağlantı (hassas alan):** süresi dolmuş / yanlış / başka teklife ait token, tekrar onay, 429 davranışı.
+- **Kimlik (hassas alan):** brute force kilidi, yenileme token rotasyonu ve yeniden kullanım iptali.
+- **Mimari:** `docs/architecture.md` yasak bağımlılıklar 1–6.
+- **Önbellek:** yazan her komutun ilgili tenant+dönem anahtarını düşürdüğü (karne bayat kalmaz).
+- **UI:** her ekranın boş / yükleniyor / hata / yetki yok / başarılı durumları bileşen testinde.
+- **Yük (k6):** tam profilde kısa **duman** senaryosu — ay sonu tahsilat + karne açılışı (~30 sn, düşük VU)
+  ve public uçta limit aşımında 429. Uygulama yaşam döngüsünün sahibi k6 adımıdır (compose up → koş →
+  compose down, çıkış kodu korunur). Brief'in p95 hedefleri (karne <800 ms önbellekli / <2 sn soğuk) ayrı,
+  elle tetiklenen CI işinde ölçülür — check dışında, kanıt olarak değil ölçüm olarak.
+- **e2e: v1'de yok** (budget: 0 yolculuk, 0 dk). Public onay → iş açılışı API entegrasyon testiyle kanıtlanır;
+  e2e ihtiyacı doğarsa ADR ile açılır.
 
 ## Test layers
 1. **The cheapest test that proves the criterion.** Unit first, then component or integration
