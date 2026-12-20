@@ -94,8 +94,8 @@ davet, brute force kilidi ve giriş hız sınırı (ayrı "kimlik sertleştirme"
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
 |---|---|
-| Spec revisions | |
-| Fix rounds | |
-| Review findings: real / noise / deferred | |
-| Regressions introduced | |
-| Bugs escaped to production | |
+| Spec revisions | 0 (onaydan sonra spec değişmedi; plan 3 amendment + 1 yeniden onay) |
+| Fix rounds | 4 (review 1→fix-1, review 2→fix-2, review 3→fix-3, VERIFY 1→fix-4) |
+| Review findings: real / noise / deferred | 19 / 4 / 4 — review 5 tur + VERIFY 1 tur, toplam 27 (deferred → B-7, B-8, B-9, B-10) |
+| Regressions introduced | 0 ürün; 1 test — fix-2'deki `RequestIdTests` flaky çıktı, fix-4'te R-03 ile deterministik yapıldı |
+| Bugs escaped to production | 0 (henüz canlıya çıkış yok) |
