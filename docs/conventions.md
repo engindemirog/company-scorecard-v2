@@ -20,10 +20,11 @@
 | Doğrulama | FluentValidation |
 | CQRS | Kendi dispatcher + pipeline'ımız (MediatR yok) |
 | Node | 26 (LTS) · paket yöneticisi pnpm 11 (`packageManager` alanı ile sabit) |
-| Frontend | React 19 · TypeScript (strict) · Vite · TanStack Query |
+| Frontend | React 19 · TypeScript 6 (strict; typescript-eslint TS 7 desteklemediği için) · Vite 8 · TanStack Query 5 · React Router 7 |
 | Veri | PostgreSQL 18 · Redis 8 (Docker imajları sürümle etiketli, `latest` yasak) |
 | Gözlemlenebilirlik | OpenTelemetry .NET SDK → OTLP → Grafana LGTM (yerel) |
-| Yük testi | k6 (Docker imajı, sürüm etiketli) |
+| Yük testi | k6 (Docker imajı `grafana/k6:1.8.3`) |
+| Test | xUnit v3 (MTP) · Shouldly · FsCheck · NetArchTest · Testcontainers (PostgreSQL 18) · Vitest 5 · Testing Library · MSW 3 · vitest-axe |
 NuGet sürümleri `Directory.Packages.props` (Central Package Management) ile, npm sürümleri `pnpm-lock.yaml` ile sabittir.
 
 ## Naming

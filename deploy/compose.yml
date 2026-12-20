@@ -1,0 +1,23 @@
+# Yerel geliştirme altyapısı. Sırlar .env'den gelir (.env.example'a bakın); repoda değer yok.
+name: karne-dev
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: karne
+      POSTGRES_USER: karne
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD .env içinde tanımlı olmalı}
+    ports: ['5432:5432']
+    volumes: [pgdata:/var/lib/postgresql]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U karne -d karne']
+      interval: 2s
+      retries: 30
+  redis:
+    image: redis:8.8-alpine
+    ports: ['6379:6379']
+  lgtm:
+    image: grafana/otel-lgtm:0.44.0
+    ports: ['3000:3000', '4317:4317', '4318:4318']
+volumes:
+  pgdata:
