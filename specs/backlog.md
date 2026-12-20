@@ -27,3 +27,5 @@ fix-2 lands here with `Deferred by: auto`). Nothing lands here without that deci
   — Recommendation: v1 kilitsiz + EventLog (BR-12); pilot geri bildirimi belirler — Deferred by: Engin Demirog, 2026-12-20, pilot geri bildirimi gerekli
 - **B-6** — Ek hedef metrikleri (yeni iş sayısı, marj, tahsilat oranı) ve KDV dahil gösterim — Source: bootstrap 2026-12-20 (brief §12) — Severity: Info
   — Recommendation: v1 yalnız tahsil edilen gelir, KDV hariç; v2 planlamasında değerlendirilir — Deferred by: Engin Demirog, 2026-12-20, kapsam sabit
+- **B-7** — Ters vekil arkasında HSTS: `UseForwardedHeaders` olmadan `Request.IsHttps` false, başlık gitmez — Source: spec 0001 review round 2 (I-3) — Severity: Info
+  — Recommendation: dağıtım spec'inde ForwardedHeaders (bilinen vekil listesi) ve HSTS birlikte; entegrasyon testi vekil başlığıyla — Deferred by: Engin Demirog, 2026-12-20, üretim topolojisi henüz yok
