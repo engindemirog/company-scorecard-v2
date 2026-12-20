@@ -31,3 +31,5 @@ fix-2 lands here with `Deferred by: auto`). Nothing lands here without that deci
   — Recommendation: dağıtım spec'inde ForwardedHeaders (bilinen vekil listesi) ve HSTS birlikte; entegrasyon testi vekil başlığıyla — Deferred by: Engin Demirog, 2026-12-20, üretim topolojisi henüz yok
 - **B-8** — Açıklanamayan tek integration hatası (spec 0001 @ae8b830, ayrıntı kaydedilmedi) — Source: spec 0001 review round 4 (L-1) — Severity: Low
   — Recommendation: bir sonraki integration hatasında check çıktısı ve başarısız test adı kaydedilir, R-03'e göre sınıflandırılır (test adı → flaky prosedürü; altyapı → neden yazılır) — Deferred by: Engin Demirog, 2026-12-20, yeniden üretilecek somut iz yok
+- **B-9** — Filtre model testi Organization'ı kapsamıyor (Organization `ITenantOwned` değil; filtresi yalnız tam profildeki integration testleriyle korunuyor) — Source: spec 0001 VERIFY round 1 (I-1) — Severity: Info
+  — Recommendation: `TenantFilterModelTests` Organization'ın `Id == tenant` filtresini açıkça doğrulasın; bir sonraki kiracı entity'siyle birlikte — Deferred by: Engin Demirog, 2026-12-20, kanıt eksiği yok (tam profil yakalıyor)
