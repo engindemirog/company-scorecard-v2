@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Karne.Api/Karne.Api.csproj" />
+    <Project Path="src/Karne.Application/Karne.Application.csproj" />
+    <Project Path="src/Karne.Domain/Karne.Domain.csproj" />
+    <Project Path="src/Karne.Infrastructure/Karne.Infrastructure.csproj" />
+    <Project Path="src/Karne.PublicApi/Karne.PublicApi.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Karne.Application.Tests/Karne.Application.Tests.csproj" />
+    <Project Path="tests/Karne.Architecture.Tests/Karne.Architecture.Tests.csproj" />
+    <Project Path="tests/Karne.Domain.Tests/Karne.Domain.Tests.csproj" />
+    <Project Path="tests/Karne.IntegrationTests/Karne.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

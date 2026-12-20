@@ -1,6 +1,6 @@
 # Spec 0001 — Walking skeleton: tenant'lı giriş ve boş karne
 
-- Status: Approved
+- Status: In progress
 - Mode: lite
 - Plan: `specs/plans/0001-plan.md`
 - Self-critique: done
