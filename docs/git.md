@@ -1,6 +1,9 @@
 # Git
 
-> **Template — adjust at bootstrap.** Defaults below are safe; loosen consciously, not accidentally.
+> Bootstrap'ta ayarlandı (2026-12-20): varsayılan branch `main`, şablon varsayılanları korundu.
+
+## Default branch
+- `main`. Doğrudan commit yok; her değişiklik bir branch ve squash-merge ile girer.
 
 ## Branching
 - `feature/<spec-no>-<short-name>` — **no branch without a spec.** Also for CHANGE-lane mini-specs.
@@ -15,6 +18,8 @@
   Review fixes name their fix round instead of the step:
   `fix(catalog): empty page size [plan 0001/fix-2]` — the reviewer counts rounds from these
   (R-06 after round 3).
+- Scope'lar modül adlarıdır: `quote`, `job`, `revenue`, `expense`, `target`, `scorecard`, `public`,
+  `import`, `identity`, `tenancy`, `audit`, `web`, `infra`, `docs`. Mesajlar İngilizce.
 - Agent commits follow the same standard: the agent writes the message, the human approves it
   through the gate before the commit, not one by one — an approved plan covers its
   `[plan NNNN/n]` and `[plan NNNN/fix-k]` commits, the ship approval the ship commit. Every
@@ -52,11 +57,9 @@
 ## Trivial changes
 <!-- Set at bootstrap. Applies only to requests the change-request triage rubric
      (workflows/change-request.md) classifies as TRIVIAL: no acceptance criterion changes, no shared code. -->
-- Policy: **(1) PR + one reviewer, no spec** — default; alternatives: (2) direct commit allowed on a
-  `trivial/<short-name>` branch · (3) everything goes through a mini-spec (`specs/TEMPLATE-mini.md`,
-  its number from `./scripts/number spec`; no ANALYZE here: run the self-critique pass of
-  `prompts/spec.md`, then `Self-critique: done`).
+- Policy: **(1) PR + one reviewer, no spec** — chosen at bootstrap 2026-12-20, on a `trivial/<short-name>` branch.
 - Always: one narrow commit, `scripts/check` green. A second file or a new test means re-triage.
+- Hassas bir alana (`docs/domain.md`) dokunan değişiklik hiçbir zaman trivial değildir.
 
 ## Pull requests
 - The gate list completed (`.github/pull_request_template.md`, or `docs/ship-checklist.md` on any
