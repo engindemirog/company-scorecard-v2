@@ -13,16 +13,20 @@ public class RequestIdTests(PostgresFixture postgres)
         var ct = TestContext.Current.CancellationToken;
         var valid = Guid.NewGuid().ToString();
         var invalid = "kotu id!" + Guid.NewGuid().ToString("N");
-        var tagged = new ConcurrentBag<string>();
+
+        // Sunucu aktiviteyi yanıt döndükten SONRA kapatır: yanıtı beklemek yetmez, aktivitenin kapanması beklenir
+        // (R-03 — eski sürüm bu yarışta ara sıra düşüyordu). İstek, bilinen bir trace id ile gönderilir; dinleyici
+        // aynı süreçteki diğer test sunucularının aktivitelerini trace id ile ayırır.
+        var stopped = new ConcurrentDictionary<ActivityTraceId, TaskCompletionSource<Activity>>();
         using var listener = new ActivityListener
         {
             ShouldListenTo = s => s.Name == "Microsoft.AspNetCore",
             Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
             ActivityStopped = a =>
             {
-                if (a.GetTagItem("karne.request_id") is string id)
+                if (stopped.TryGetValue(a.TraceId, out var done))
                 {
-                    tagged.Add(id);
+                    done.TrySetResult(a);
                 }
             },
         };
@@ -30,14 +34,18 @@ public class RequestIdTests(PostgresFixture postgres)
         await using var api = await ApiFactory.StartAsync(postgres);
         var client = api.Browser();
 
-        foreach (var id in new[] { valid, invalid })
+        async Task<Activity> SendAsync(string requestId)
         {
+            var traceId = ActivityTraceId.CreateRandom();
+            var done = stopped.GetOrAdd(traceId, _ => new TaskCompletionSource<Activity>(TaskCreationOptions.RunContinuationsAsynchronously));
             var req = ApiFactory.Get("/api/scorecard", null);
-            req.Headers.TryAddWithoutValidation("X-Request-Id", id);
+            req.Headers.TryAddWithoutValidation("traceparent", $"00-{traceId}-{ActivitySpanId.CreateRandom()}-01");
+            req.Headers.TryAddWithoutValidation("X-Request-Id", requestId);
             await client.SendAsync(req, ct);
+            return await done.Task.WaitAsync(TimeSpan.FromSeconds(30), ct);
         }
 
-        tagged.ShouldContain(valid);
-        tagged.ShouldNotContain(invalid);
+        (await SendAsync(valid)).GetTagItem("karne.request_id").ShouldBe(valid);
+        (await SendAsync(invalid)).GetTagItem("karne.request_id").ShouldBeNull();
     }
 }

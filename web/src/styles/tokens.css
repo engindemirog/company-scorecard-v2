@@ -244,6 +244,8 @@ body {
   justify-content: space-between;
   gap: 8px;
   padding: 10px 12px;
+  min-height: 44px; /* dokunma hedefi ≥44 px (spec 0001, Accessibility; VERIFY 1 L-1) */
+  box-sizing: border-box;
   border-radius: var(--radius-md);
   font-size: 14px;
   line-height: 20px;
