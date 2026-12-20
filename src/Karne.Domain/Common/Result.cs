@@ -44,4 +44,6 @@ public sealed class Result<T> : Result
     public static new Result<T> Failure(DomainError error) => new(error);
 
     public static implicit operator Result<T>(DomainError error) => new(error);
+
+    public static implicit operator Result<T>(T value) => new(value);
 }
