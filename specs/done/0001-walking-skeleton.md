@@ -1,6 +1,6 @@
 # Spec 0001 — Walking skeleton: tenant'lı giriş ve boş karne
 
-- Status: In progress
+- Status: Shipped
 - Mode: lite
 - Plan: `specs/plans/0001-plan.md`
 - Self-critique: done
@@ -67,29 +67,29 @@ davet, brute force kilidi ve giriş hız sınırı (ayrı "kimlik sertleştirme"
 - Güvenlik kuralları `docs/security.md`'deki gibidir (parola hash'i, httpOnly yenileme çerezi, güvenlik başlıkları, kapalı hata ayrıntıları).
 
 ## Acceptance criteria
-- [ ] AC-1 — Seed'deki Kurum A Sahibi doğru e-posta ve parolayla giriş yapınca karne açılır; Kurum A'nın adı, kullanıcının adı ve "Sahip" rolü görünür.
-- [ ] AC-2 — Yanlış parola ve kayıtlı olmayan e-posta, birebir aynı "E-posta veya parola hatalı." mesajını ve aynı yanıtı üretir; oturum açılmaz; e-posta alanı dolu kalır.
-- [ ] AC-3 — Boş e-posta, geçersiz e-posta biçimi veya boş parola ile form gönderilmez; ilgili alanın altında hata metni görünür ve ekran okuyucuya duyurulur.
-- [ ] AC-4 — Giriş yapmamış kullanıcı karne adresini açınca giriş ekranına yönlendirilir; giriş sonrası karneye döner.
-- [ ] AC-5 — Erişim süresi dolmuş ama yenileme hakkı geçerli kullanıcı, karneyi kesintisiz kullanmaya devam eder; yenileme hakkı her yenilemede değişir.
-- [ ] AC-6 — Kullanılmış bir yenileme hakkı tekrar kullanılırsa istek reddedilir ve aynı oturumun güncel hakkı da geçersiz olur; kullanıcı "Oturumunuzun süresi doldu" ile giriş ekranına döner.
-- [ ] AC-7 — "Çıkış yap" sonrası eski oturum bilgileriyle karne verisi alınamaz.
-- [ ] AC-8 — Veri yokken karne dört kahraman kartı "—" ile ve "Henüz veri yok" mesajıyla gösterir; Karne dışındaki beş menü öğesi devre dışı ve "Yakında" etiketlidir.
-- [ ] AC-9 — Karne yüklenirken iskelet durumu, yüklenemezse "Karne yüklenemedi" mesajı, "Yeniden dene" düğmesi ve destek kodu görünür; yanıtta ve ekranda teknik ayrıntı (yığın izi, iç tip adı, SQL) yoktur.
-- [ ] AC-10 — Kurum A kullanıcısı karnede yalnızca Kurum A adını görür; Kurum B'ye ait bir kaynağı doğrudan istediğinde "bulunamadı" alır ve yanıt, kaynağın hiç olmadığı durumdakiyle aynıdır.
-- [ ] AC-11 — 390 px genişlikte karne yatay kaydırma olmadan okunur: menü daralır, kartlar alt alta dizilir.
-- [ ] AC-12 — Giriş ve karne yalnız klavyeyle tamamlanabilir, odak halkası görünür, tüm alanların etiketi vardır ve otomatik erişilebilirlik denetiminde kontrast/etiket ihlali yoktur.
-- [ ] AC-13 — Seed iki kez çalıştırıldığında iki kurum ve iki Sahip kullanıcıdan fazlası oluşmaz.
-- [ ] AC-14 — `./scripts/check --fast` ve `./scripts/check` gerçek adımlarla yeşildir; `./scripts/residue` ve `./scripts/residue --fast` temizdir; hızlı ve tam test adımlarının birleşimi tüm testleri çalıştırır (seçiciyle ayrılmış).
-- [ ] AC-15 — Kayıtlı olmayan e-postayla giriş denemesinde de parola doğrulaması çalışır; `Selim@Boreas.com.tr ` (büyük harf, sonda boşluk) kayıtlı `selim@boreas.com.tr` hesabıyla giriş yapar.
-- [ ] AC-16 — Mali yıl başlangıcı Ocak olan kurumda sabit tarih 2026-12-20 iken karne çeyrek etiketi "Q4"; mali yıl başlangıcı Nisan olan kurumda aynı tarihte "Q3" gösterir.
+- [x] AC-1 — Seed'deki Kurum A Sahibi doğru e-posta ve parolayla giriş yapınca karne açılır; Kurum A'nın adı, kullanıcının adı ve "Sahip" rolü görünür.
+- [x] AC-2 — Yanlış parola ve kayıtlı olmayan e-posta, birebir aynı "E-posta veya parola hatalı." mesajını ve aynı yanıtı üretir; oturum açılmaz; e-posta alanı dolu kalır.
+- [x] AC-3 — Boş e-posta, geçersiz e-posta biçimi veya boş parola ile form gönderilmez; ilgili alanın altında hata metni görünür ve ekran okuyucuya duyurulur.
+- [x] AC-4 — Giriş yapmamış kullanıcı karne adresini açınca giriş ekranına yönlendirilir; giriş sonrası karneye döner.
+- [x] AC-5 — Erişim süresi dolmuş ama yenileme hakkı geçerli kullanıcı, karneyi kesintisiz kullanmaya devam eder; yenileme hakkı her yenilemede değişir.
+- [x] AC-6 — Kullanılmış bir yenileme hakkı tekrar kullanılırsa istek reddedilir ve aynı oturumun güncel hakkı da geçersiz olur; kullanıcı "Oturumunuzun süresi doldu" ile giriş ekranına döner.
+- [x] AC-7 — "Çıkış yap" sonrası eski oturum bilgileriyle karne verisi alınamaz.
+- [x] AC-8 — Veri yokken karne dört kahraman kartı "—" ile ve "Henüz veri yok" mesajıyla gösterir; Karne dışındaki beş menü öğesi devre dışı ve "Yakında" etiketlidir.
+- [x] AC-9 — Karne yüklenirken iskelet durumu, yüklenemezse "Karne yüklenemedi" mesajı, "Yeniden dene" düğmesi ve destek kodu görünür; yanıtta ve ekranda teknik ayrıntı (yığın izi, iç tip adı, SQL) yoktur.
+- [x] AC-10 — Kurum A kullanıcısı karnede yalnızca Kurum A adını görür; Kurum B'ye ait bir kaynağı doğrudan istediğinde "bulunamadı" alır ve yanıt, kaynağın hiç olmadığı durumdakiyle aynıdır.
+- [x] AC-11 — 390 px genişlikte karne yatay kaydırma olmadan okunur: menü daralır, kartlar alt alta dizilir.
+- [x] AC-12 — Giriş ve karne yalnız klavyeyle tamamlanabilir, odak halkası görünür, tüm alanların etiketi vardır ve otomatik erişilebilirlik denetiminde kontrast/etiket ihlali yoktur.
+- [x] AC-13 — Seed iki kez çalıştırıldığında iki kurum ve iki Sahip kullanıcıdan fazlası oluşmaz.
+- [x] AC-14 — `./scripts/check --fast` ve `./scripts/check` gerçek adımlarla yeşildir; `./scripts/residue` ve `./scripts/residue --fast` temizdir; hızlı ve tam test adımlarının birleşimi tüm testleri çalıştırır (seçiciyle ayrılmış).
+- [x] AC-15 — Kayıtlı olmayan e-postayla giriş denemesinde de parola doğrulaması çalışır; `Selim@Boreas.com.tr ` (büyük harf, sonda boşluk) kayıtlı `selim@boreas.com.tr` hesabıyla giriş yapar.
+- [x] AC-16 — Mali yıl başlangıcı Ocak olan kurumda sabit tarih 2026-12-20 iken karne çeyrek etiketi "Q4"; mali yıl başlangıcı Nisan olan kurumda aynı tarihte "Q3" gösterir.
 
 ## Definition of Done
-- [ ] Every acceptance criterion mapped to proof (test or reproducible observation)
-- [ ] `scripts/check` green
-- [ ] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
-- [ ] Docs / ADRs updated if behavior or architecture changed
-- [ ] Spec moved to `specs/done/` (it becomes immutable there)
+- [x] Every acceptance criterion mapped to proof (test or reproducible observation)
+- [x] `scripts/check` green
+- [x] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
+- [x] Docs / ADRs updated if behavior or architecture changed
+- [x] Spec moved to `specs/done/` (it becomes immutable there)
 
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
