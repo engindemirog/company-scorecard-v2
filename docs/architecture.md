@@ -59,7 +59,9 @@ Hepsi `tests/Karne.Architecture.Tests` (NetArchTest) ile CHECK içinde doğrulan
 2. `Karne.Application`, `Karne.Infrastructure`'a, `Karne.Api`'ye ve `Karne.PublicApi`'ye bağımlı değildir.
 3. Bir modül başka bir modülün entity'lerine/DbSet'lerine yazmaz; yalnızca onun public Application arayüzünü kullanır (`Scorecard` sorguları hariç, salt okuma).
 4. `Karne.PublicApi`, `Karne.Api`'ye ve iç kimlik doğrulama tiplerine referans vermez; yalnızca teklif görüntüleme/onay arayüzünü çağırır.
-5. `IgnoreQueryFilters` yalnızca izin verilen tek yerde kullanılır: public token çözümleme. Başka her kullanım test/analyzer tarafından reddedilir.
+5. `IgnoreQueryFilters` yalnızca izin verilen iki yerde kullanılır: kiracı bağlamından önce çalışan kimlik sorguları
+   (`src/Karne.Infrastructure/Identity/CredentialStore.cs` — giriş, yenileme, oturum geçerliliği; plan 0001 Risk 1) ve public token
+   çözümleme (henüz yok). Başka her kullanım `RequestTests.IgnoreQueryFilters_IsUsedOnlyInAllowedFiles` tarafından reddedilir.
 6. Her komut ve sorgu bir yetki niteliği taşır (varsayılan reddetme); taşımayan tip mimari testi kırar.
 
 ## Deliberately out of scope

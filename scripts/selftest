@@ -330,6 +330,9 @@ git -C "$W" config core.safecrlf false
 if grep -q '^\*\*Approvals:' "$W/AGENTS.md"; then sed 's/^\*\*Approvals:.*/**Approvals: human**/' "$W/AGENTS.md" > "$W/.a"
 else { cat "$W/AGENTS.md"; echo '**Approvals: human**'; } > "$W/.a"; fi
 mv "$W/.a" "$W/AGENTS.md"
+# The project's own check.conf runs its real steps (solution files, Docker) that the fixture does not
+# hold: the fixture gets the template's state, steps not yet configured (B-11).
+printf '%s\n' '# Fixture (scripts/selftest): steps not configured, as in the ANEW template.' > "$W/scripts/check.conf"
 git -C "$W" add -A
 git -C "$W" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm fixture
 BASE=$(git -C "$W" rev-parse HEAD)

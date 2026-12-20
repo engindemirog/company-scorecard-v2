@@ -20,10 +20,11 @@
 | Doğrulama | FluentValidation |
 | CQRS | Kendi dispatcher + pipeline'ımız (MediatR yok) |
 | Node | 26 (LTS) · paket yöneticisi pnpm 11 (`packageManager` alanı ile sabit) |
-| Frontend | React 19 · TypeScript (strict) · Vite · TanStack Query |
+| Frontend | React 19 · TypeScript 6 (strict; typescript-eslint TS 7 desteklemediği için) · Vite 8 · TanStack Query 5 · React Router 7 |
 | Veri | PostgreSQL 18 · Redis 8 (Docker imajları sürümle etiketli, `latest` yasak) |
 | Gözlemlenebilirlik | OpenTelemetry .NET SDK → OTLP → Grafana LGTM (yerel) |
-| Yük testi | k6 (Docker imajı, sürüm etiketli) |
+| Yük testi | k6 (Docker imajı `grafana/k6:1.8.3`) |
+| Test | xUnit v3 (MTP) · Shouldly · FsCheck · NetArchTest · Testcontainers (PostgreSQL 18) · Vitest 5 · Testing Library · MSW 3 · vitest-axe |
 NuGet sürümleri `Directory.Packages.props` (Central Package Management) ile, npm sürümleri `pnpm-lock.yaml` ile sabittir.
 
 ## Naming
@@ -60,6 +61,7 @@ NuGet sürümleri `Directory.Packages.props` (Central Package Management) ile, n
 - EF Core global filtresi ham SQL'i (`FromSql…`, `ExecuteSql…`) kapsamaz — ham SQL'de `tenant_id` koşulu elle yazılır ve incelemede işaretlenir — from bootstrap 2026-12-20.
 - `DateTime.Now` / `DateTime.UtcNow` yasak — `TimeProvider` enjekte edilir, testlerde `FakeTimeProvider` — from bootstrap 2026-12-20.
 - Redis anahtarında tenant ve dönem eksikse kiracılar arası sızıntı olur — anahtar yalnızca tek bir `CacheKeys` yardımcısıyla üretilir: `karne:{tenantId}:{yyyy-MM}:{metric}` — from bootstrap 2026-12-20.
+- Web Crypto `randomUUID` ve `navigator.locks` yalnız güvenli bağlamda (HTTPS/localhost) var; LAN üzerinden düz HTTP ile açılan sayfada yoktur — her kullanımda yedek yol zorunlu (`getRandomValues`, kilitsiz akış) — from spec 0001 review round 2 (L-1), 2026-12-20.
 
 ## Enforced by tooling
 - Derleyici: nullable, `TreatWarningsAsErrors`, .NET analyzer'ları (`AnalysisLevel latest-recommended`).

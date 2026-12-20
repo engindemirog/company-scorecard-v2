@@ -1,0 +1,40 @@
+# check.conf "k6 smoke" adımı: geçici ortam; aynı adımda `down -v` ile iner (docs/testing.md, Resource hygiene).
+# k6 betiği stdin ile verilir: bind mount yok, Docker Desktop dosya paylaşımı izni gerekmez.
+# SMOKE_* değerleri adım tarafından her koşuda rastgele üretilir; repoda sır yok.
+name: karne-check
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: karne
+      POSTGRES_USER: karne
+      POSTGRES_PASSWORD: ${SMOKE_DB_PASSWORD:?}
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U karne -d karne']
+      interval: 2s
+      retries: 30
+  seed:
+    build: { context: .., dockerfile: deploy/api.Dockerfile }
+    image: karne-api:check
+    command: ['seed']
+    environment:
+      <<: &api-env
+        ConnectionStrings__Karne: Host=postgres;Database=karne;Username=karne;Password=${SMOKE_DB_PASSWORD:?}
+        Jwt__SigningKey: ${SMOKE_JWT_KEY:?}
+      ASPNETCORE_ENVIRONMENT: Development   # seed yalnız Development (R-10)
+      SEED_OWNER_PASSWORD: ${SMOKE_OWNER_PASSWORD:?}
+    depends_on:
+      postgres: { condition: service_healthy }
+  api:
+    image: karne-api:check
+    environment: *api-env
+    depends_on:
+      seed: { condition: service_completed_successfully }
+  k6:
+    image: grafana/k6:1.8.3
+    profiles: [run]
+    environment:
+      BASE_URL: http://api:8080
+      SMOKE_EMAIL: selim@boreas.com.tr
+      SMOKE_PASSWORD: ${SMOKE_OWNER_PASSWORD:?}
+    depends_on: [api]
